@@ -134,7 +134,7 @@ func (conv *conveyer) Run(ctx context.Context) error {
 
 	select {
 	case <-runCtx.Done():
-		resultErr = runCtx.Err()
+		resultErr = nil
 	case err := <-errorChan:
 		resultErr = err
 

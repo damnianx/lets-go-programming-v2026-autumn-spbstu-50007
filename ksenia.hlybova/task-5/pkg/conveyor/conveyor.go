@@ -37,10 +37,12 @@ type conveyor struct {
 	mutex    sync.RWMutex
 }
 
-func New(size int) Conveyor {
+func New(size int) *conveyor {
 	return &conveyor{
 		size:     size,
 		channels: make(map[string]chan string),
+		workers:  make([]func(context.Context) error, 0),
+		mutex:    sync.RWMutex{},
 	}
 }
 

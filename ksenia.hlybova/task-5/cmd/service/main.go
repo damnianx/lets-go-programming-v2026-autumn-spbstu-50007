@@ -33,6 +33,7 @@ func main() {
 	}()
 
 	time.Sleep(sendDelay)
+
 	_ = conv.Send("in", "hello")
 	_ = conv.Send("in", "world")
 	_, _ = fmt.Fprintf(os.Stdout, "Recv: %s\n", mustRecv(conv, "out"))

@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 )
@@ -13,7 +14,7 @@ func PrefixDecoratorFunc(ctx context.Context, input, output chan string) error {
 	for {
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return fmt.Errorf("decorator context done: %w", ctx.Err())
 		case data, ok := <-input:
 			if !ok {
 				return nil
@@ -29,7 +30,7 @@ func PrefixDecoratorFunc(ctx context.Context, input, output chan string) error {
 
 			select {
 			case <-ctx.Done():
-				return ctx.Err()
+				return fmt.Errorf("decorator output context done: %w", ctx.Err())
 			case output <- data:
 			}
 		}
@@ -46,7 +47,7 @@ func SeparatorFunc(ctx context.Context, input chan string, outputs []chan string
 	for {
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return fmt.Errorf("separator context done: %w", ctx.Err())
 		case data, ok := <-input:
 			if !ok {
 				return nil
@@ -54,7 +55,7 @@ func SeparatorFunc(ctx context.Context, input chan string, outputs []chan string
 
 			select {
 			case <-ctx.Done():
-				return ctx.Err()
+				return fmt.Errorf("separator output context done: %w", ctx.Err())
 			case outputs[index%len(outputs)] <- data:
 				index++
 			}
@@ -96,5 +97,9 @@ func MultiplexerFunc(ctx context.Context, inputs []chan string, output chan stri
 
 	waitGroup.Wait()
 
-	return ctx.Err()
+	if ctx.Err() != nil {
+		return fmt.Errorf("multiplexer context done: %w", ctx.Err())
+	}
+
+	return nil
 }

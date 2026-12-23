@@ -6,18 +6,18 @@ import (
 	"os"
 	"time"
 
-	"github.com/damnianx/task-5/pkg/conveyor"
+	"github.com/damnianx/task-5/pkg/conveyer"
 	"github.com/damnianx/task-5/pkg/handlers"
 )
 
 const (
-	conveyorBufferSize = 10
+	conveyerBufferSize = 10
 	runTimeout         = 2 * time.Second
 	sendDelay          = 100 * time.Millisecond
 )
 
 func main() {
-	conv := conveyor.New(conveyorBufferSize)
+	conv := conveyer.New(conveyerBufferSize)
 	conv.RegisterDecorator(handlers.PrefixDecoratorFunc, "in", "decorated")
 	conv.RegisterSeparator(handlers.SeparatorFunc, "decorated", []string{"sep1", "sep2"})
 	conv.RegisterMultiplexer(handlers.MultiplexerFunc, []string{"sep1", "sep2"}, "out")
@@ -40,7 +40,7 @@ func main() {
 	_, _ = fmt.Fprintf(os.Stdout, "Recv: %s\n", mustRecv(conv, "out"))
 }
 
-func mustRecv(conv conveyor.Conveyor, channelName string) string {
+func mustRecv(conv conveyer.Conveyor, channelName string) string {
 	res, err := conv.Recv(channelName)
 	if err != nil {
 		return err.Error()

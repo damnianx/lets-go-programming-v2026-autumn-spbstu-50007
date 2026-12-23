@@ -1,4 +1,4 @@
-package conveyor
+package conveyer
 
 import (
 	"context"
@@ -30,15 +30,15 @@ type Conveyor interface {
 	Recv(output string) (string, error)
 }
 
-type conveyor struct {
+type conveyer struct {
 	size     int
 	channels map[string]chan string
 	workers  []func(context.Context) error
 	mutex    sync.RWMutex
 }
 
-func New(size int) *conveyor {
-	return &conveyor{
+func New(size int) *conveyer {
+	return &conveyer{
 		size:     size,
 		channels: make(map[string]chan string),
 		workers:  make([]func(context.Context) error, 0),
@@ -46,7 +46,7 @@ func New(size int) *conveyor {
 	}
 }
 
-func (conv *conveyor) getChan(name string) chan string {
+func (conv *conveyer) getChan(name string) chan string {
 	conv.mutex.Lock()
 	defer conv.mutex.Unlock()
 
@@ -60,7 +60,7 @@ func (conv *conveyor) getChan(name string) chan string {
 	return channel
 }
 
-func (conv *conveyor) RegisterDecorator(
+func (conv *conveyer) RegisterDecorator(
 	handler func(context.Context, chan string, chan string) error,
 	input, output string,
 ) {
@@ -72,7 +72,7 @@ func (conv *conveyor) RegisterDecorator(
 	})
 }
 
-func (conv *conveyor) RegisterSeparator(
+func (conv *conveyer) RegisterSeparator(
 	handler func(context.Context, chan string, []chan string) error,
 	input string,
 	outputs []string,
@@ -89,7 +89,7 @@ func (conv *conveyor) RegisterSeparator(
 	})
 }
 
-func (conv *conveyor) RegisterMultiplexer(
+func (conv *conveyer) RegisterMultiplexer(
 	handler func(context.Context, []chan string, chan string) error,
 	inputs []string,
 	output string,
@@ -107,7 +107,7 @@ func (conv *conveyor) RegisterMultiplexer(
 	})
 }
 
-func (conv *conveyor) Run(ctx context.Context) error {
+func (conv *conveyer) Run(ctx context.Context) error {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
@@ -154,7 +154,7 @@ func (conv *conveyor) Run(ctx context.Context) error {
 	return resultErr
 }
 
-func (conv *conveyor) Send(input string, data string) error {
+func (conv *conveyer) Send(input string, data string) error {
 	conv.mutex.RLock()
 	channel, exists := conv.channels[input]
 	conv.mutex.RUnlock()
@@ -168,7 +168,7 @@ func (conv *conveyor) Send(input string, data string) error {
 	return nil
 }
 
-func (conv *conveyor) Recv(output string) (string, error) {
+func (conv *conveyer) Recv(output string) (string, error) {
 	conv.mutex.RLock()
 	channel, exists := conv.channels[output]
 	conv.mutex.RUnlock()

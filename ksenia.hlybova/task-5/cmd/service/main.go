@@ -10,7 +10,11 @@ import (
 	"github.com/damnianx/task-5/pkg/handlers"
 )
 
-const conveyorBufferSize = 10
+const (
+	conveyorBufferSize = 10
+	runTimeout         = 2 * time.Second
+	sendDelay          = 100 * time.Millisecond
+)
 
 func main() {
 	conv := conveyor.New(conveyorBufferSize)
@@ -18,21 +22,21 @@ func main() {
 	conv.RegisterSeparator(handlers.SeparatorFunc, "decorated", []string{"sep1", "sep2"})
 	conv.RegisterMultiplexer(handlers.MultiplexerFunc, []string{"sep1", "sep2"}, "out")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), runTimeout)
 	defer cancel()
 
 	go func() {
 		err := conv.Run(ctx)
 		if err != nil {
-			fmt.Fprintf(os.Stdout, "Run finished with error: %v\n", err)
+			_, _ = fmt.Fprintf(os.Stdout, "Run finished with error: %v\n", err)
 		}
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	time.Sleep(sendDelay)
 	_ = conv.Send("in", "hello")
 	_ = conv.Send("in", "world")
-	fmt.Fprintf(os.Stdout, "Recv: %s\n", mustRecv(conv, "out"))
-	fmt.Fprintf(os.Stdout, "Recv: %s\n", mustRecv(conv, "out"))
+	_, _ = fmt.Fprintf(os.Stdout, "Recv: %s\n", mustRecv(conv, "out"))
+	_, _ = fmt.Fprintf(os.Stdout, "Recv: %s\n", mustRecv(conv, "out"))
 }
 
 func mustRecv(conv conveyor.Conveyor, channelName string) string {
